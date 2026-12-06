@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>JM Bot — Licenças</title>
+<style>
+  :root{--fundo:#f4e4bc;--card:#fff5da;--borda:#c1a264;--escuro:#2b1d07;--marrom:#7d510f;--verde:#2f6b1a;--vermelho:#9a1c10;--laranja:#a06a00}
+  *{box-sizing:border-box}
+  body{margin:0;font:14px/1.4 Verdana,Arial,sans-serif;background:var(--fundo);color:var(--escuro)}
+  header{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 18px;background:linear-gradient(#c1a264,#a4844b);border-bottom:2px solid var(--marrom)}
+  header h1{margin:0;font-size:18px}
+  header .eu{margin-left:auto;font-size:12px}
+  main{max-width:1150px;margin:0 auto;padding:16px}
+  .card{background:var(--card);border:1px solid var(--borda);border-radius:8px;padding:14px;margin-bottom:14px}
+  .card h2{margin:0 0 10px;font-size:15px}
+  label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:#5a4521}
+  input,select{font:inherit;padding:7px 8px;border:1px solid var(--borda);border-radius:5px;background:#fff;min-height:36px}
+  button{font:inherit;font-weight:bold;padding:7px 12px;min-height:36px;border-radius:5px;border:1px solid var(--marrom);background:linear-gradient(#947a62,#7b5c3d);color:#fff;cursor:pointer}
+  button.verde{background:linear-gradient(#4f8f3a,#2f6a20);border-color:#24520f}
+  button.vermelho{background:linear-gradient(#b8382a,#8f1d12);border-color:#6a120a}
+  button.claro{background:#fff;color:var(--escuro);border-color:var(--borda)}
+  button:disabled{opacity:.5;cursor:default}
+  .linha{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+  .msg{font-size:12px;margin-top:8px;min-height:16px}
+  .msg.erro{color:var(--vermelho)} .msg.ok{color:var(--verde)}
+  .tabwrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;min-width:900px}
+  th{background:#c1a264;text-align:left;padding:7px;font-size:12px;position:sticky;top:0}
+  td{padding:6px 7px;border-bottom:1px solid #e3cfa0;vertical-align:middle;font-size:13px}
+  td input{min-height:32px;padding:4px 6px}
+  .tag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:bold;color:#fff}
+  .tag.ok{background:var(--verde)} .tag.venc{background:var(--vermelho)} .tag.bloq{background:#555} .tag.perto{background:var(--laranja)}
+  .acoes{display:flex;gap:5px;flex-wrap:wrap}
+  .acoes button{padding:4px 8px;min-height:30px;font-size:12px}
+  .pequeno{font-size:11px;color:#6b5530}
+  .resumo{display:flex;gap:16px;flex-wrap:wrap;font-size:13px}
+  .resumo b{font-size:18px}
+  @media (max-width:640px){main{padding:10px}header h1{font-size:16px}}
+</style>
+</head>
+<body>
+<header><h1>🔑 JM Bot — Licenças</h1><span class="eu" id="eu"></span></header>
+<main>
+  <!-- LOGIN -->
+  <section class="card" id="tela-login">
+    <h2>Entrar</h2>
+    <form id="f-login" class="linha">
+      <label>E-mail<input type="email" id="l-email" autocomplete="username" required></label>
+      <label>Senha<input type="password" id="l-senha" autocomplete="current-password" required></label>
+      <label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="l-manter" checked style="min-height:auto"> manter conectado</label>
+      <button type="submit" class="verde">Entrar</button>
+    </form>
+    <div class="msg" id="m-login"></div>
+  </section>
+
+  <!-- PAINEL -->
+  <div id="tela-painel" hidden>
+    <section class="card">
+      <div class="resumo" id="resumo"></div>
+    </section>
+    <section class="card">
+      <h2>+ Nova licença</h2>
+      <form id="f-novo" class="linha">
+        <label>Nick do jogador<input id="n-nick" required placeholder="ex.: tatugyn"></label>
+        <label>Mundos<input id="n-mundos" value="todos" placeholder="todos ou br142, br146"></label>
+        <label>Dias<input type="number" id="n-dias" value="30" min="1" style="width:90px"></label>
+        <label>Observação<input id="n-obs" placeholder="opcional"></label>
+        <button type="submit" class="verde">Criar / substituir</button>
+      </form>
+      <div class="pequeno" style="margin-top:6px">O nick é o nome do jogador no jogo (maiúsculas e minúsculas não importam). "todos" vale para qualquer mundo.</div>
+      <div class="msg" id="m-novo"></div>
+    </section>
+    <section class="card">
+      <div class="linha" style="margin-bottom:8px"><h2 style="margin:0">Licenças</h2><input id="busca" placeholder="buscar nick" style="margin-left:auto"><button class="claro" id="b-recarregar">↻ Recarregar</button></div>
+      <div class="tabwrap"><table>
+        <thead><tr><th>Jogador</th><th>Situação</th><th>Vence em</th><th>Mundos</th><th>Observação</th><th>Último uso</th><th>Ações</th></tr></thead>
+        <tbody id="lista"><tr><td colspan="7">Carregando…</td></tr></tbody>
+      </table></div>
+      <div class="msg" id="m-lista"></div>
+    </section>
+    <div style="text-align:right"><button class="claro" id="b-sair">Sair</button></div>
+  </div>
+</main>
+<script>
+(() => {
+  const CFG = { apiKey: 'AIzaSyD7uEjO1M1Q-_aAPLCBqljciQKmo91sjak', projeto: 'jm-bot-420c1' };
+  const FS = `https://firestore.googleapis.com/v1/projects/${CFG.projeto}/databases/(default)/documents`;
+  const $ = (id) => document.getElementById(id);
+  const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  let sessao = null; let licencas = []; let uso = {};
+
+  // ---------------- login (Firebase Auth pela API REST)
+  async function entrar(email, senha) {
+    const r = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${CFG.apiKey}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password: senha, returnSecureToken: true }) });
+    const j = await r.json(); if (!r.ok) throw new Error(traduz(j.error && j.error.message));
+    return { token: j.idToken, refresh: j.refreshToken, email: j.email, expira: Date.now() + (+j.expiresIn - 60) * 1000 };
+  }
+  async function renovar() {
+    const r = await fetch(`https://securetoken.googleapis.com/v1/token?key=${CFG.apiKey}`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: `grant_type=refresh_token&refresh_token=${encodeURIComponent(sessao.refresh)}` });
+    const j = await r.json(); if (!r.ok) throw new Error('sessão expirada — entre de novo');
+    sessao = { ...sessao, token: j.id_token, refresh: j.refresh_token, expira: Date.now() + (+j.expires_in - 60) * 1000 }; guardar();
+  }
+  const traduz = (m) => ({ INVALID_LOGIN_CREDENTIALS: 'e-mail ou senha errados', INVALID_PASSWORD: 'senha errada', EMAIL_NOT_FOUND: 'e-mail não cadastrado', USER_DISABLED: 'usuário desativado', TOO_MANY_ATTEMPTS_TRY_LATER: 'muitas tentativas — espere um pouco' }[String(m || '').split(' ')[0]] || m || 'erro ao entrar');
+  const guardar = () => { if ($('l-manter').checked || localStorage.getItem('jmadm')) { try { localStorage.setItem('jmadm', JSON.stringify(sessao)); } catch (e) { /* ignora */ } } };
+
+  // ---------------- Firestore (REST)
+  async function api(metodo, caminho, corpo) {
+    if (Date.now() > sessao.expira) await renovar();
+    const r = await fetch(`${FS}/${caminho}`, { method: metodo, headers: { Authorization: `Bearer ${sessao.token}`, 'Content-Type': 'application/json' }, body: corpo ? JSON.stringify(corpo) : undefined });
+    if (r.status === 404 && metodo === 'GET') return null;
+    const j = r.status === 204 ? {} : await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error((j.error && j.error.message) || `erro ${r.status}`);
+    return j;
+  }
+  const v = (f) => (!f ? null : 'booleanValue' in f ? f.booleanValue : 'timestampValue' in f ? Date.parse(f.timestampValue) : 'stringValue' in f ? f.stringValue : 'integerValue' in f ? +f.integerValue : null);
+  const idDoc = (nome) => decodeURIComponent(nome.split('/').pop());
+  async function listar(colecao) {
+    const out = []; let token = '';
+    do { const j = await api('GET', `${colecao}?pageSize=300${token ? `&pageToken=${token}` : ''}`); (j && j.documents || []).forEach((d) => out.push({ id: idDoc(d.name), f: d.fields || {} })); token = j && j.nextPageToken; } while (token);
+    return out;
+  }
+  async function salvarLicenca(nick, dados) {
+    const fields = { nick: { stringValue: dados.nick }, ativo: { booleanValue: !!dados.ativo }, vence: { timestampValue: new Date(dados.vence).toISOString() }, mundos: { stringValue: dados.mundos || 'todos' }, obs: { stringValue: dados.obs || '' }, alterado: { timestampValue: new Date().toISOString() } };
+    await api('PATCH', `licencas/${encodeURIComponent(nick)}`, { fields });
+  }
+
+  // ---------------- tela
+  const fmtD = (ms) => (ms ? new Date(ms).toLocaleDateString('pt-BR') : '—');
+  const fmtDH = (ms) => (ms ? new Date(ms).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—');
+  const paraInput = (ms) => { const d = new Date(ms || Date.now()); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  const fimDoDia = (s) => { const [a, m, d] = s.split('-').map(Number); return new Date(a, m - 1, d, 23, 59, 59).getTime(); };
+  function situacao(l) {
+    const dias = Math.ceil((l.vence - Date.now()) / 86400000);
+    if (!l.ativo) return ['bloq', 'bloqueada'];
+    if (Date.now() > l.vence) return ['venc', 'vencida'];
+    if (dias <= 5) return ['perto', `vence em ${dias} d`];
+    return ['ok', `ativa · ${dias} d`];
+  }
+  function desenhar() {
+    const q = $('busca').value.trim().toLowerCase();
+    const l = licencas.filter((x) => !q || x.id.includes(q)).sort((a, b) => a.vence - b.vence);
+    const n = { ativas: licencas.filter((x) => x.ativo && Date.now() <= x.vence).length, vencidas: licencas.filter((x) => x.ativo && Date.now() > x.vence).length, bloq: licencas.filter((x) => !x.ativo).length };
+    $('resumo').innerHTML = `<span><b>${licencas.length}</b> licenças</span><span style="color:var(--verde)"><b>${n.ativas}</b> ativas</span><span style="color:var(--vermelho)"><b>${n.vencidas}</b> vencidas</span><span style="color:#555"><b>${n.bloq}</b> bloqueadas</span>`;
+    $('lista').innerHTML = l.length ? l.map((x) => {
+      const [cls, txt] = situacao(x); const u = uso[x.id];
+      return `<tr data-id="${esc(x.id)}">
+        <td><b>${esc(x.nick || x.id)}</b></td>
+        <td><span class="tag ${cls}">${txt}</span></td>
+        <td><input type="date" class="e-vence" value="${paraInput(x.vence)}"></td>
+        <td><input class="e-mundos" value="${esc(x.mundos)}" style="width:130px"></td>
+        <td><input class="e-obs" value="${esc(x.obs)}" style="width:140px"></td>
+        <td class="pequeno">${u ? `${fmtDH(u.ultimo)}<br>${esc(u.mundo)} · v${esc(u.versao)}` : 'nunca usou'}</td>
+        <td><div class="acoes">
+          <button class="verde" data-a="salvar">Salvar</button>
+          <button data-a="30">+30 dias</button>
+          <button class="${x.ativo ? 'vermelho' : 'verde'}" data-a="trocar">${x.ativo ? 'Bloquear' : 'Liberar'}</button>
+          <button class="claro" data-a="excluir">Excluir</button>
+        </div></td></tr>`;
+    }).join('') : `<tr><td colspan="7">${licencas.length ? 'Nenhuma com esse nick.' : 'Nenhuma licença ainda — crie a primeira acima.'}</td></tr>`;
+  }
+  async function carregar() {
+    $('m-lista').textContent = 'Carregando…'; $('m-lista').className = 'msg';
+    try {
+      const [ls, us] = await Promise.all([listar('licencas'), listar('uso').catch(() => [])]);
+      licencas = ls.map((d) => ({ id: d.id, nick: v(d.f.nick) || d.id, ativo: v(d.f.ativo) !== false, vence: v(d.f.vence) || 0, mundos: v(d.f.mundos) || 'todos', obs: v(d.f.obs) || '' }));
+      uso = {}; us.forEach((d) => { uso[d.id] = { ultimo: v(d.f.ultimo), mundo: v(d.f.mundo), versao: v(d.f.versao) }; });
+      desenhar(); $('m-lista').textContent = '';
+    } catch (e) { $('m-lista').textContent = `Não consegui ler: ${e.message}`; $('m-lista').className = 'msg erro'; }
+  }
+  function mostrarPainel() { $('tela-login').hidden = true; $('tela-painel').hidden = false; $('eu').textContent = sessao.email; carregar(); }
+
+  $('f-login').onsubmit = async (e) => {
+    e.preventDefault(); $('m-login').textContent = 'Entrando…'; $('m-login').className = 'msg';
+    try { sessao = await entrar($('l-email').value.trim(), $('l-senha').value); if ($('l-manter').checked) guardar(); else localStorage.removeItem('jmadm'); $('l-senha').value = ''; mostrarPainel(); } catch (err) { $('m-login').textContent = err.message; $('m-login').className = 'msg erro'; }
+  };
+  $('f-novo').onsubmit = async (e) => {
+    e.preventDefault(); const nickTxt = $('n-nick').value.trim(); const id = nickTxt.toLowerCase(); if (!id) return;
+    const dias = Math.max(1, +$('n-dias').value || 30); const vence = fimDoDia(paraInput(Date.now() + dias * 86400000));
+    if (licencas.some((x) => x.id === id) && !confirm(`Já existe licença para "${nickTxt}". Substituir?`)) return;
+    $('m-novo').textContent = 'Salvando…'; $('m-novo').className = 'msg';
+    try { await salvarLicenca(id, { nick: nickTxt, ativo: true, vence, mundos: $('n-mundos').value.trim() || 'todos', obs: $('n-obs').value.trim() }); $('m-novo').textContent = `Licença de ${nickTxt} criada até ${fmtD(vence)}.`; $('m-novo').className = 'msg ok'; $('n-nick').value = ''; $('n-obs').value = ''; carregar(); } catch (err) { $('m-novo').textContent = err.message; $('m-novo').className = 'msg erro'; }
+  };
+  $('lista').onclick = async (e) => {
+    const b = e.target.closest('button[data-a]'); if (!b) return;
+    const tr = b.closest('tr'); const id = tr.dataset.id; const x = licencas.find((l) => l.id === id); if (!x) return;
+    const ler = () => ({ nick: x.nick, ativo: x.ativo, vence: fimDoDia(tr.querySelector('.e-vence').value || paraInput(x.vence)), mundos: tr.querySelector('.e-mundos').value.trim() || 'todos', obs: tr.querySelector('.e-obs').value.trim() });
+    let d = ler();
+    if (b.dataset.a === '30') d.vence = fimDoDia(paraInput(Math.max(Date.now(), d.vence) + 30 * 86400000));
+    if (b.dataset.a === 'trocar') d.ativo = !x.ativo;
+    b.disabled = true;
+    try {
+      if (b.dataset.a === 'excluir') { if (!confirm(`Excluir a licença de "${x.nick}"? Ele para de usar o JM Bot.`)) { b.disabled = false; return; } await api('DELETE', `licencas/${encodeURIComponent(id)}`); }
+      else await salvarLicenca(id, d);
+      $('m-lista').textContent = `${x.nick}: ${b.dataset.a === 'excluir' ? 'excluída' : b.dataset.a === 'trocar' ? (d.ativo ? 'liberada' : 'bloqueada') : `salva (vence ${fmtD(d.vence)})`}.`; $('m-lista').className = 'msg ok';
+      await carregar();
+    } catch (err) { $('m-lista').textContent = err.message; $('m-lista').className = 'msg erro'; b.disabled = false; }
+  };
+  $('busca').oninput = desenhar;
+  $('b-recarregar').onclick = carregar;
+  $('b-sair').onclick = () => { localStorage.removeItem('jmadm'); sessao = null; location.reload(); };
+
+  try { const s = JSON.parse(localStorage.getItem('jmadm') || 'null'); if (s && s.refresh) { sessao = s; mostrarPainel(); } } catch (e) { /* ignora */ }
+})();
+</script>
+</body>
+</html>
